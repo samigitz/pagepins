@@ -5,6 +5,92 @@
 
   const rootId = "page-pins-root";
   let currentUrl = location.href;
+  let dragState = null;
+  let activeBar = null;
+
+  function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+  }
+
+  function applyBarPosition(bar, position) {
+    if (!position) {
+      bar.style.left = "";
+      bar.style.top = "";
+      bar.style.bottom = "";
+      bar.style.transform = "";
+      return;
+    }
+
+    const maxX = Math.max(0, window.innerWidth - bar.offsetWidth - 8);
+    const maxY = Math.max(0, window.innerHeight - bar.offsetHeight - 8);
+    const x = clamp(position.x, 8, maxX);
+    const y = clamp(position.y, 8, maxY);
+
+    bar.style.left = `${x}px`;
+    bar.style.top = `${y}px`;
+    bar.style.bottom = "auto";
+    bar.style.transform = "none";
+  }
+
+  async function persistBarPosition(bar) {
+    const rect = bar.getBoundingClientRect();
+    await PagePinsStorage.setSitePosition(location.hostname, {
+      x: rect.left,
+      y: rect.top
+    });
+  }
+
+  function handlePointerMove(event) {
+    if (!dragState || !activeBar) {
+      return;
+    }
+
+    const nextX = event.clientX - dragState.offsetX;
+    const nextY = event.clientY - dragState.offsetY;
+
+    applyBarPosition(activeBar, {
+      x: nextX,
+      y: nextY
+    });
+  }
+
+  async function handlePointerUp() {
+    if (!dragState || !activeBar) {
+      return;
+    }
+
+    activeBar.classList.remove("page-pins-bar--dragging");
+    window.removeEventListener("pointermove", handlePointerMove);
+    window.removeEventListener("pointerup", handlePointerUp);
+    await persistBarPosition(activeBar);
+    dragState = null;
+  }
+
+  function attachDragHandlers(bar, dragHandle) {
+    dragHandle.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) {
+        return;
+      }
+
+      const rect = bar.getBoundingClientRect();
+      dragState = {
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top
+      };
+
+      activeBar = bar;
+      bar.classList.add("page-pins-bar--dragging");
+      bar.style.left = `${rect.left}px`;
+      bar.style.top = `${rect.top}px`;
+      bar.style.bottom = "auto";
+      bar.style.transform = "none";
+
+      window.addEventListener("pointermove", handlePointerMove);
+      window.addEventListener("pointerup", handlePointerUp);
+      dragHandle.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+  }
 
   function createRoot() {
     const existing = document.getElementById(rootId);
@@ -88,17 +174,20 @@
     const root = createRoot();
     const shortcuts = await PagePinsStorage.getShortcuts(location.hostname);
     const collapsed = await PagePinsStorage.isSiteCollapsed(location.hostname);
+    const savedPosition = await PagePinsStorage.getSitePosition(location.hostname);
 
     root.textContent = "";
 
     const bar = document.createElement("div");
     bar.className = "page-pins-bar";
     bar.dataset.collapsed = String(collapsed);
+    activeBar = bar;
 
     const brand = document.createElement("div");
     brand.className = "page-pins-brand";
     brand.textContent = "PagePins";
     bar.appendChild(brand);
+    attachDragHandlers(bar, brand);
 
     if (!collapsed) {
       const shortcutsContainer = document.createElement("div");
@@ -150,13 +239,14 @@
     const toggleButton = document.createElement("button");
     toggleButton.type = "button";
     toggleButton.className = "page-pins-button page-pins-action";
-    toggleButton.setAttribute("aria-label", collapsed ? "Show shortcuts" : "Hide shortcuts");
-    toggleButton.title = collapsed ? "Show shortcuts" : "Hide shortcuts";
+      toggleButton.setAttribute("aria-label", collapsed ? "Show shortcuts" : "Hide shortcuts");
+      toggleButton.title = collapsed ? "Show shortcuts" : "Hide shortcuts";
     toggleButton.appendChild(createActionIcon(collapsed ? "eye-open" : "eye-off"));
     toggleButton.addEventListener("click", toggleCollapsed);
     bar.appendChild(toggleButton);
 
     root.appendChild(bar);
+    applyBarPosition(bar, savedPosition);
   }
 
   function watchUrlChanges() {
@@ -190,6 +280,18 @@
     if (changes.sites || changes.settings) {
       render();
     }
+  });
+
+  window.addEventListener("resize", () => {
+    if (!activeBar) {
+      return;
+    }
+
+    const rect = activeBar.getBoundingClientRect();
+    applyBarPosition(activeBar, {
+      x: rect.left,
+      y: rect.top
+    });
   });
 
   render();

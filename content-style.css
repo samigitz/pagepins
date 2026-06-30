@@ -26,11 +26,17 @@
   backdrop-filter: blur(18px);
   color: #f8fafc;
   transform: translateX(-50%);
+  user-select: none;
 }
 
 .page-pins-bar[data-collapsed="true"] {
   min-height: 44px;
   padding: 8px 10px;
+}
+
+.page-pins-bar--dragging {
+  cursor: grabbing;
+  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.35);
 }
 
 .page-pins-brand {
@@ -40,6 +46,7 @@
   text-transform: uppercase;
   color: #cbd5e1;
   white-space: nowrap;
+  cursor: grab;
 }
 
 .page-pins-shortcuts {

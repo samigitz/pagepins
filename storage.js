@@ -15,7 +15,6 @@ const PagePinsStorage = (() => {
       sites: result[STORAGE_KEY_SITES] ?? {},
       settings: {
         collapsedSites: result[STORAGE_KEY_SETTINGS]?.collapsedSites ?? {},
-        disabledSites: result[STORAGE_KEY_SETTINGS]?.disabledSites ?? {},
         sitePositions: result[STORAGE_KEY_SETTINGS]?.sitePositions ?? {},
         barPosition: result[STORAGE_KEY_SETTINGS]?.barPosition ?? "bottom",
         openMode: result[STORAGE_KEY_SETTINGS]?.openMode ?? "same_tab"
@@ -176,17 +175,6 @@ const PagePinsStorage = (() => {
     await writeState(state);
   }
 
-  async function isSiteDisabled(hostname) {
-    const state = await readState();
-    return Boolean(state.settings.disabledSites[hostname]);
-  }
-
-  async function setSiteDisabled(hostname, disabled) {
-    const state = await readState();
-    state.settings.disabledSites[hostname] = Boolean(disabled);
-    await writeState(state);
-  }
-
   return {
     addShortcut,
     buildShortcutIcon,
@@ -194,12 +182,10 @@ const PagePinsStorage = (() => {
     getHostnameFromUrl,
     getSitePosition,
     getShortcuts,
-    isSiteDisabled,
     isSiteCollapsed,
     moveShortcut,
     readState,
     setSiteCollapsed,
-    setSiteDisabled,
     setSitePosition,
     updateShortcut
   };
