@@ -66,9 +66,21 @@
     dragState = null;
   }
 
+  function cancelDrag() {
+    if (!dragState || !activeBar) {
+      return;
+    }
+
+    activeBar.classList.remove("page-pins-bar--dragging");
+    window.removeEventListener("pointermove", handlePointerMove);
+    window.removeEventListener("pointerup", handlePointerUp);
+    window.removeEventListener("pointercancel", cancelDrag);
+    dragState = null;
+  }
+
   function attachDragHandlers(bar, dragHandle) {
     dragHandle.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0) {
+      if (event.pointerType === "mouse" && event.button !== 0) {
         return;
       }
 
@@ -87,6 +99,7 @@
 
       window.addEventListener("pointermove", handlePointerMove);
       window.addEventListener("pointerup", handlePointerUp);
+      window.addEventListener("pointercancel", cancelDrag);
       dragHandle.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
@@ -104,6 +117,16 @@
     document.documentElement.appendChild(root);
 
     return root;
+  }
+
+  function removeRoot() {
+    const root = document.getElementById(rootId);
+
+    if (root) {
+      root.remove();
+    }
+
+    activeBar = null;
   }
 
   async function promptAndSaveCurrentPage() {
@@ -171,6 +194,11 @@
   }
 
   async function render() {
+    if (await PagePinsStorage.isSiteDisabled(location.hostname)) {
+      removeRoot();
+      return;
+    }
+
     const root = createRoot();
     const shortcuts = await PagePinsStorage.getShortcuts(location.hostname);
     const collapsed = await PagePinsStorage.isSiteCollapsed(location.hostname);
@@ -186,6 +214,7 @@
     const brand = document.createElement("div");
     brand.className = "page-pins-brand";
     brand.textContent = "PagePins";
+    brand.title = "Drag to move";
     bar.appendChild(brand);
     attachDragHandlers(bar, brand);
 
@@ -239,8 +268,8 @@
     const toggleButton = document.createElement("button");
     toggleButton.type = "button";
     toggleButton.className = "page-pins-button page-pins-action";
-      toggleButton.setAttribute("aria-label", collapsed ? "Show shortcuts" : "Hide shortcuts");
-      toggleButton.title = collapsed ? "Show shortcuts" : "Hide shortcuts";
+    toggleButton.setAttribute("aria-label", collapsed ? "Show shortcuts" : "Hide shortcuts");
+    toggleButton.title = collapsed ? "Show shortcuts" : "Hide shortcuts";
     toggleButton.appendChild(createActionIcon(collapsed ? "eye-open" : "eye-off"));
     toggleButton.addEventListener("click", toggleCollapsed);
     bar.appendChild(toggleButton);

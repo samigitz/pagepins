@@ -7,6 +7,7 @@ PagePins is a small Chrome extension that adds a floating shortcut bar inside we
 - floating in-page shortcut bar
 - movable floating bar with saved per-site position
 - per-site saved shortcuts
+- temporary per-site disable from the browser toolbar popup
 - save current page
 - automatic 2-character shortcut icons with manual override
 - open shortcuts in the current tab
@@ -29,8 +30,7 @@ PagePins is a small Chrome extension that adds a floating shortcut bar inside we
 1. Open `chrome://extensions`
 2. Turn on `Developer mode`
 3. Click `Load unpacked`
-4. Select this folder:
-   `/Users/sampatharachchige/Sites/test/chrome_plugin`
+4. Select this project folder
 
 ## How To Use
 

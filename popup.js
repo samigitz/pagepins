@@ -21,11 +21,14 @@ async function renderPopup() {
   const siteElement = document.getElementById("current-site");
   const listElement = document.getElementById("shortcut-list");
   const saveButton = document.getElementById("save-current-page");
+  const toggleDisabledButton = document.getElementById("toggle-site-disabled");
 
   if (!tab?.url) {
     siteElement.textContent = "This tab does not support shortcuts.";
     listElement.innerHTML = '<div class="popup__empty">Open a website tab to use PagePins.</div>';
     saveButton.disabled = true;
+    toggleDisabledButton.disabled = true;
+    toggleDisabledButton.textContent = "Temporary disable unavailable";
     return;
   }
 
@@ -35,11 +38,25 @@ async function renderPopup() {
     siteElement.textContent = "This page cannot be managed here.";
     listElement.innerHTML = '<div class="popup__empty">Use PagePins on a regular website page.</div>';
     saveButton.disabled = true;
+    toggleDisabledButton.disabled = true;
+    toggleDisabledButton.textContent = "Temporary disable unavailable";
     return;
   }
 
   siteElement.textContent = hostname;
   listElement.textContent = "";
+  saveButton.disabled = false;
+  toggleDisabledButton.disabled = false;
+
+  const siteDisabled = await PagePinsStorage.isSiteDisabled(hostname);
+  toggleDisabledButton.dataset.state = siteDisabled ? "disabled" : "enabled";
+  toggleDisabledButton.textContent = siteDisabled
+    ? "Enable PagePins on this site"
+    : "Temporarily disable on this site";
+  toggleDisabledButton.onclick = async () => {
+    await PagePinsStorage.setSiteDisabled(hostname, !siteDisabled);
+    renderPopup();
+  };
 
   const shortcuts = await PagePinsStorage.getShortcuts(hostname);
 
@@ -69,6 +86,13 @@ async function renderPopup() {
 
     renderPopup();
   };
+
+  if (siteDisabled) {
+    listElement.innerHTML =
+      '<div class="popup__empty">PagePins is temporarily disabled for this site. Enable it again to show the floating bar.</div>';
+    saveButton.disabled = true;
+    return;
+  }
 
   if (shortcuts.length === 0) {
     listElement.innerHTML = '<div class="popup__empty">No shortcuts saved for this site yet.</div>';

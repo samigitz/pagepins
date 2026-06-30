@@ -40,6 +40,12 @@
 }
 
 .page-pins-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  min-height: 38px;
+  padding: 0 8px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -47,6 +53,7 @@
   color: #cbd5e1;
   white-space: nowrap;
   cursor: grab;
+  touch-action: none;
 }
 
 .page-pins-shortcuts {
@@ -119,18 +126,25 @@
 @media (max-width: 640px) {
   .page-pins-bar {
     gap: 6px;
-    width: calc(100vw - 20px);
-    max-width: none;
+    width: auto;
+    max-width: calc(100vw - 20px);
     padding: 10px;
   }
 
-  .page-pins-brand {
-    display: none;
+  .page-pins-bar[data-collapsed="true"] {
+    width: auto;
+    max-width: max-content;
+    padding: 8px 10px;
   }
 
   .page-pins-shortcut {
     width: 40px;
     height: 40px;
     font-size: 12px;
+  }
+
+  .page-pins-brand {
+    min-width: 52px;
+    font-size: 11px;
   }
 }

@@ -37,6 +37,7 @@ body {
 }
 
 .popup__primary,
+.popup__secondary,
 .popup__button,
 .popup__icon-button {
   border: 0;
@@ -55,6 +56,20 @@ body {
 
 .popup__section {
   margin-top: 14px;
+}
+
+.popup__secondary {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.popup__secondary[data-state="disabled"] {
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .popup__site {
