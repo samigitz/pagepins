@@ -54,6 +54,36 @@
     await PagePinsStorage.setSiteCollapsed(location.hostname, !collapsed);
   }
 
+  function createActionIcon(type) {
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("aria-hidden", "true");
+    icon.classList.add("page-pins-action-icon");
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("fill", "currentColor");
+
+    if (type === "save") {
+      path.setAttribute(
+        "d",
+        "M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6m3-10H5V5h10z"
+      );
+    } else if (type === "eye-open") {
+      path.setAttribute(
+        "d",
+        "M12 5c-5.5 0-9.5 4.5-10.8 6.2a1.3 1.3 0 0 0 0 1.6C2.5 14.5 6.5 19 12 19s9.5-4.5 10.8-6.2a1.3 1.3 0 0 0 0-1.6C21.5 9.5 17.5 5 12 5m0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8m0-2.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
+      );
+    } else {
+      path.setAttribute(
+        "d",
+        "M2.7 1.3 1.3 2.7l3 3C2.8 7 1.7 8.5 1.2 9.2a1.3 1.3 0 0 0 0 1.6C2.5 12.5 6.5 17 12 17c1.8 0 3.5-.5 5-1.2l4.3 4.3 1.4-1.4Zm8.1 8.1 2.8 2.8a1.9 1.9 0 0 1-2.8-2.8M12 7a4 4 0 0 1 4 4c0 .7-.2 1.4-.5 2l-1.6-1.6a1.9 1.9 0 0 0-2.3-2.3L9.9 7.5A4 4 0 0 1 12 7m0-4c5.5 0 9.5 4.5 10.8 6.2a1.3 1.3 0 0 1 0 1.6c-.4.6-1.4 1.9-2.9 3.1l-1.5-1.5c.9-.7 1.6-1.5 2-2-.9-1.1-3.9-4.4-8.4-4.4-.8 0-1.6.1-2.4.3L7.2 4.8A11.7 11.7 0 0 1 12 3"
+      );
+    }
+
+    icon.appendChild(path);
+    return icon;
+  }
+
   async function render() {
     const root = createRoot();
     const shortcuts = await PagePinsStorage.getShortcuts(location.hostname);
@@ -110,7 +140,9 @@
       const saveButton = document.createElement("button");
       saveButton.type = "button";
       saveButton.className = "page-pins-button page-pins-action";
-      saveButton.textContent = "+ Save";
+      saveButton.setAttribute("aria-label", "Save current page");
+      saveButton.title = "Save current page";
+      saveButton.appendChild(createActionIcon("save"));
       saveButton.addEventListener("click", promptAndSaveCurrentPage);
       bar.appendChild(saveButton);
     }
@@ -118,7 +150,9 @@
     const toggleButton = document.createElement("button");
     toggleButton.type = "button";
     toggleButton.className = "page-pins-button page-pins-action";
-    toggleButton.textContent = collapsed ? "Open" : "Hide";
+    toggleButton.setAttribute("aria-label", collapsed ? "Show shortcuts" : "Hide shortcuts");
+    toggleButton.title = collapsed ? "Show shortcuts" : "Hide shortcuts";
+    toggleButton.appendChild(createActionIcon(collapsed ? "eye-open" : "eye-off"));
     toggleButton.addEventListener("click", toggleCollapsed);
     bar.appendChild(toggleButton);
 
